@@ -1,0 +1,149 @@
+# Intelligent ETL Configuration File
+
+extraction:
+  supported_formats: [csv, xlsx, xls, json, sql]
+  chunk_size: 10000
+  encoding: utf-8
+
+profiling:
+  sample_size: 1000
+  enable_correlation_analysis: true
+  enable_distribution_analysis: true
+
+missing_values:
+  method: knn  # Options: knn, iterative, simple, drop
+  knn_neighbors: 5
+  fill_threshold: 0.5  # Fill if > 50% missing
+  iterative_max_iterations: 10
+
+# ============================================================================
+# DISCRETE DATA POST-PROCESSING CONFIGURATION
+# ============================================================================
+# Configure post-processing for discrete/count data after ML imputation
+# This ensures ML-imputed decimal values are converted to valid integers
+# 
+# Why this is needed:
+# - ML imputers (KNN, MICE) output continuous values with decimals
+# - Count data like "Passengers", "Items" must be non-negative integers
+# - This post-processing converts ML predictions to valid discrete values
+#
+# Rounding Methods:
+# - round: Standard rounding (0.5 → 1). Most commonly used, statistically unbiased
+# - floor: Always round down (123.9 → 123). Conservative, avoids over-counting
+# - ceil: Always round up (123.1 → 124). Aggressive, avoids under-counting
+# - bankers_round: Round to nearest even (0.5 → 0, 1.5 → 2). Reduces bias
+#
+# Production Recommendation: Use "round" for most cases
+# ============================================================================
+
+discrete_data:
+  # Enable discrete data post-processing
+  enabled: true
+  
+  # Configure individual count/discrete columns
+  # Each column specifies its data type, valid ranges, and rounding method
+  columns:
+    # Example: Passenger count (non-negative integers, 0 to 1000)
+    Passengers:
+      type: count              # Data type: count (non-negative integers)
+      min: 0                   # Minimum valid value
+      max: 1000                # Maximum valid value (optional, set to null for no max)
+      rounding_method: round   # Options: round, floor, ceil, bankers_round
+    
+    # Example: Item quantity
+    Items:
+      type: count
+      min: 0
+      rounding_method: round
+    
+    # Example: Units sold
+    Units:
+      type: count
+      min: 0
+      rounding_method: round
+    
+    # For overdispersed count data, you could add more columns
+    # OrderQuantity:
+    #   type: count
+    #   min: 1                 # Minimum of 1 (no zero)
+    #   rounding_method: round
+
+outlier_detection:
+  method: isolation_forest  # Options: isolation_forest, iqr, zscore
+  contamination: 0.05  # Expected proportion of outliers (5%)
+  n_estimators: 100
+  random_state: 42
+
+data_cleaning:
+  remove_duplicates: true
+  normalize_text: true
+  remove_special_chars: false
+  handle_missing_patterns: true
+  missing_patterns: ['', 'NULL', 'null', 'N/A', 'n/a', 'NA', 'nan', 'NaN', 'None']
+
+normalization:
+  method: auto  # Options: auto, standard, robust, minmax, quantile
+  clip_outliers: true
+  outlier_threshold: 3.0  # Standard deviations
+  preserve_original: false
+
+outlier_handling:
+  strategy: flag  # Options: flag, remove, cap
+  quantile_cap: 0.95
+
+warehouse:
+  # ── Active backend ──────────────────────────────────────────────────────
+  # Change this ONE line to switch databases. Options: sqlite | mysql | postgresql
+  backend: sqlite
+
+  # ── OPTION 1: SQLite (default, zero config) ─────────────────────────────
+  # No server, no credentials — file-based. Best for development & demos.
+  database_path: warehouse/warehouse.db  # relative or absolute path
+
+  # ── OPTION 2: MySQL (uncomment + fill credentials) ──────────────────────
+  # driver: pymysql          # pip install pymysql  OR use 'mysqlclient'
+  # host: localhost
+  # port: 3306
+  # username: root
+  # password: your_password
+  # database: etl_warehouse  # must be created first: CREATE DATABASE etl_warehouse;
+  #
+  # Connection string preview:
+  #   mysql+pymysql://root:your_password@localhost:3306/etl_warehouse
+
+  # ── OPTION 3: PostgreSQL (uncomment + fill credentials) ─────────────────
+  # driver: psycopg2         # pip install psycopg2-binary
+  # host: localhost
+  # port: 5432
+  # username: postgres
+  # password: your_password
+  # database: etl_warehouse  # must be created first: CREATE DATABASE etl_warehouse;
+  #
+  # Connection string preview:
+  #   postgresql+psycopg2://postgres:your_password@localhost:5432/etl_warehouse
+
+  # ── Shared settings ──────────────────────────────────────────────────────
+  pool_size: 5              # connection pool (MySQL/PostgreSQL only)
+  batch_size: 1000          # rows per commit chunk during bulk load
+  create_indices: true      # auto-create indexes after table creation
+  indices:
+    - id
+    - date
+    - category
+
+logging:
+  level: INFO  # Options: DEBUG, INFO, WARNING, ERROR, CRITICAL
+  file: logs/etl.log
+  max_file_size: 10485760  # 10MB
+  backup_count: 5
+  format: '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+
+performance:
+  max_workers: 4
+  timeout: 3600  # 1 hour
+  enable_caching: true
+
+quality:
+  min_quality_score: 70  # Minimum acceptable quality score
+  enable_continuous_monitoring: true
+  alert_on_low_quality: true

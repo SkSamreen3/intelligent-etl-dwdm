@@ -1,0 +1,57 @@
+# Intelligent ETL Automation System — Requirements
+# MTech Project | Python 3.8+
+# Install: pip install -r requirements.txt
+
+# ── Core Data Processing ──────────────────────────────────────────────────────
+pandas>=1.3.0              # DataFrame operations, I/O (CSV/Excel/JSON)
+numpy>=1.21.0              # Numerical computing, NaN handling
+
+# ── Machine Learning ──────────────────────────────────────────────────────────
+scikit-learn>=1.0.0        # KNNImputer, IterativeImputer, IsolationForest, Scalers
+scipy>=1.7.0               # Statistical functions (Z-score, IQR)
+
+# ── Database — Multi-Backend Warehouse (SQLite / MySQL / PostgreSQL) ──────────
+SQLAlchemy>=2.0.0          # Unified DB abstraction layer (required)
+pymysql>=1.0.0             # MySQL driver  (pip install pymysql)
+psycopg2-binary>=2.9.0     # PostgreSQL driver (pip install psycopg2-binary)
+# mysqlclient>=2.1.0       # Alternative MySQL driver (faster, needs C libs — optional)
+
+# ── Configuration ─────────────────────────────────────────────────────────────
+PyYAML>=5.4.0              # YAML config file parsing
+
+# ── Web Interface ─────────────────────────────────────────────────────────────
+streamlit>=1.20.0          # Interactive web dashboard (app.py)
+
+# ── Data Formats ──────────────────────────────────────────────────────────────
+openpyxl>=3.6.0            # Excel (.xlsx) read/write
+xlrd>=2.0.0                # Legacy Excel (.xls) reading
+
+# ── Environment ───────────────────────────────────────────────────────────────
+python-dotenv>=0.19.0      # Load .env files for secret management
+
+# ── Visualization (optional) ──────────────────────────────────────────────────
+matplotlib>=3.4.0          # Static plots
+seaborn>=0.11.0            # Statistical visualization
+plotly>=5.0.0              # Interactive charts
+
+# ── Testing ───────────────────────────────────────────────────────────────────
+pytest>=6.2.0              # Unit test runner
+pytest-cov>=2.12.0         # Code coverage reporting
+
+# ── Jupyter (optional, for exploration notebooks) ────────────────────────────
+jupyter>=1.0.0
+notebook>=6.4.0
+ipython>=7.0.0
+
+# ── Development Tools (optional) ─────────────────────────────────────────────
+black>=21.0                # Code auto-formatting
+flake8>=3.9.0              # PEP8 linting
+mypy>=0.910                # Static type checking
+
+# ── Documentation (optional) ──────────────────────────────────────────────────
+sphinx>=4.0.0
+sphinx-rtd-theme>=1.0.0
+
+# ── Performance Profiling (optional) ─────────────────────────────────────────
+memory-profiler>=0.60.0
+line-profiler>=3.0.0
